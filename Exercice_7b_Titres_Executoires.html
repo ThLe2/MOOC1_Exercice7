@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercice 7b — Identification des titres exécutoires</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #1a1a1a;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: #fff;
+    padding: 28px 32px;
+  }
+  .header h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+  .header p { font-size: 14px; opacity: 0.9; }
+  .chapter-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .body { padding: 32px; }
+
+  /* ÉCRAN IDENTITÉ */
+  .identity-screen { text-align: center; padding: 20px 0; }
+  .identity-screen h2 { font-size: 20px; margin-bottom: 8px; color: #1e3c72; }
+  .identity-screen p { color: #555; margin-bottom: 28px; font-size: 14px; }
+  .form-group {
+    margin-bottom: 18px; text-align: left;
+    max-width: 420px; margin-left: auto; margin-right: auto;
+  }
+  .form-group label {
+    display: block; font-size: 13px; font-weight: 600;
+    color: #333; margin-bottom: 6px;
+  }
+  .form-group input {
+    width: 100%; padding: 12px 14px;
+    border: 2px solid #d4d9e0; border-radius: 8px;
+    font-size: 15px; transition: border-color 0.2s;
+  }
+  .form-group input:focus { outline: none; border-color: #2a5298; }
+  .btn-start {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff; border: none;
+    padding: 14px 40px; border-radius: 8px;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    margin-top: 12px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-start:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(30,60,114,0.4);
+  }
+  .btn-start:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* INFOS STAGIAIRE */
+  .stagiaire-bar {
+    background: #f0f4f9;
+    padding: 12px 32px;
+    border-bottom: 1px solid #e0e6ee;
+    font-size: 13px; color: #555;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .stagiaire-bar strong { color: #1e3c72; }
+
+  /* RAPPEL JURIDIQUE */
+  .rappel-juridique {
+    background: #f6f9fd;
+    border: 1px solid #d4dfee;
+    border-left: 4px solid #2a5298;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    font-size: 12.5px; line-height: 1.55; color: #333;
+  }
+  .rappel-juridique h3 {
+    font-size: 13px; color: #1e3c72;
+    margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .rappel-juridique .article { margin-bottom: 6px; }
+  .rappel-juridique .article strong { color: #1e3c72; }
+  .rappel-juridique ol { margin-top: 8px; padding-left: 20px; }
+  .rappel-juridique ol li { margin-bottom: 4px; }
+  .rappel-juridique .warn {
+    background: #fff3cd; border-left: 3px solid #f39c12;
+    padding: 8px 12px; border-radius: 4px;
+    margin-top: 8px; color: #856404;
+  }
+
+  /* CONSIGNE */
+  .consigne {
+    background: #fafbfc;
+    border: 1px solid #e8edf3;
+    border-left: 4px solid #16a085;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px; line-height: 1.5; color: #333;
+  }
+  .consigne strong { color: #16a085; }
+
+  /* PROGRESS */
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-bar {
+    height: 8px; background: #e8edf3;
+    border-radius: 4px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1e3c72, #2a5298);
+    width: 0%; transition: width 0.4s;
+  }
+  .progress-text {
+    margin-top: 8px; font-size: 12px; color: #666; text-align: right;
+  }
+
+  /* POOL D'ACTES */
+  .pool-section {
+    background: #fafbfc;
+    border: 2px dashed #d4d9e0;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 20px;
+  }
+  .pool-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+  .pool-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    min-height: 40px;
+  }
+  .pool-grid:empty::after {
+    content: "Toutes les étiquettes ont été classées ✓";
+    display: block;
+    text-align: center;
+    color: #28a745;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 10px;
+  }
+
+  .acte-chip {
+    background: #fff;
+    border: 2px solid #d4d9e0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    cursor: grab;
+    transition: all 0.15s;
+    user-select: none;
+    line-height: 1.45;
+    text-align: left;
+    position: relative;
+  }
+  .acte-chip:hover:not(.locked) {
+    border-color: #2a5298;
+    background: #f6f9fd;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(30,60,114,0.15);
+  }
+  .acte-chip.dragging { opacity: 0.4; cursor: grabbing; }
+  .acte-chip .num-acte {
+    display: inline-block;
+    background: #2a5298;
+    color: #fff;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-right: 8px;
+    font-size: 11px;
+  }
+
+  /* DEUX COLONNES DE CLASSEMENT */
+  .classement-zone {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .classement-col {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid #e8edf3;
+  }
+  .classement-header {
+    padding: 14px 16px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .classement-col.oui .classement-header {
+    background: linear-gradient(135deg, #16a085, #1abc9c);
+  }
+  .classement-col.non .classement-header {
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+  }
+  .dropzone-col {
+    background: #fafbfc;
+    padding: 12px;
+    min-height: 200px;
+    transition: background 0.15s;
+  }
+  .dropzone-col.over { background: #eaf1f9; }
+  .classement-col.oui .dropzone-col.over { background: #e8f7f3; }
+  .classement-col.non .dropzone-col.over { background: #fdecec; }
+  .dropzone-col-empty {
+    text-align: center;
+    color: #b0b7c1;
+    font-style: italic;
+    font-size: 12px;
+    padding: 30px 8px;
+  }
+  .dropzone-col .acte-chip {
+    margin-bottom: 8px;
+    background: #fff;
+    width: 100%;
+  }
+  .acte-chip.placed.correct {
+    background: #e8f5ec;
+    border-color: #28a745;
+  }
+  .acte-chip.placed.wrong {
+    background: #fdecec;
+    border-color: #dc3545;
+  }
+  .acte-chip.locked { cursor: default; }
+  .dropzone-col.locked { cursor: default; }
+  .acte-chip .feedback-text {
+    display: none;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(0,0,0,0.15);
+    font-size: 11.5px;
+    line-height: 1.5;
+    font-style: italic;
+    color: #555;
+  }
+  .acte-chip.placed .feedback-text { display: block; }
+  .acte-chip.placed.correct .feedback-text { color: #155724; }
+  .acte-chip.placed.wrong .feedback-text { color: #721c24; }
+  .acte-chip .feedback-text strong { font-style: normal; }
+
+  /* BOUTONS */
+  .actions { margin-top: 20px; text-align: center; }
+  .btn-primary {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff; border: none;
+    padding: 14px 36px; border-radius: 8px;
+    font-size: 15px; font-weight: 600;
+    cursor: pointer; margin: 6px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(30,60,114,0.4);
+  }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-secondary {
+    background: #fff; color: #2a5298;
+    border: 2px solid #2a5298;
+    padding: 12px 30px; border-radius: 8px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; margin: 6px;
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover:not(:disabled) { background: #f0f4f9; }
+  .btn-secondary:disabled {
+    opacity: 0.4; cursor: not-allowed;
+    border-color: #aaa; color: #aaa;
+  }
+
+  /* RÉSULTAT */
+  .result-screen { text-align: center; padding: 24px 0; }
+  .score-circle {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  }
+  .score-circle.excellent { background: linear-gradient(135deg, #28a745, #20c997); }
+  .score-circle.good      { background: linear-gradient(135deg, #2a5298, #1e3c72); }
+  .score-circle.average   { background: linear-gradient(135deg, #f39c12, #e67e22); }
+  .score-circle.poor      { background: linear-gradient(135deg, #dc3545, #c0392b); }
+  .score-circle .score-value { font-size: 32px; font-weight: 800; }
+  .score-circle .score-label { font-size: 12px; opacity: 0.95; margin-top: 2px; }
+  .result-message {
+    font-size: 17px; font-weight: 600;
+    margin-bottom: 8px; color: #1e3c72;
+  }
+  .result-detail { color: #666; font-size: 14px; margin-bottom: 24px; }
+  .pdf-info {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 12px 16px; border-radius: 6px;
+    text-align: left; font-size: 13px;
+    color: #856404; margin: 20px 0;
+  }
+  .pdf-info strong { display: block; margin-bottom: 4px; }
+  .note {
+    background: #e7f3ff;
+    border-left: 4px solid #2a5298;
+    padding: 12px 16px; border-radius: 6px;
+    text-align: left; font-size: 13px;
+    color: #1e3c72; margin: 16px 0;
+    line-height: 1.5;
+  }
+
+  .recap-block {
+    border-left: 4px solid #2a5298;
+    background: #fafbfc;
+    padding: 14px 16px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    text-align: left;
+  }
+  .recap-block .recap-title {
+    font-size: 13px; font-weight: 700;
+    color: #1e3c72; margin-bottom: 6px;
+  }
+  .recap-block .recap-line {
+    font-size: 12px; color: #444;
+    margin-bottom: 4px; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="chapter-tag">Module Recouvrement · Titres exécutoires</div>
+    <h1>Exercice 7b — Identification des titres exécutoires</h1>
+    <p>Article L. 111-3 CPCE · Liste limitative · Glisser-déposer</p>
+  </div>
+
+  <!-- ÉCRAN 1 : Identité -->
+  <div id="screen-identity" class="body">
+    <div class="identity-screen">
+      <h2>Avant de commencer</h2>
+      <p>Merci de renseigner vos informations pour personnaliser votre attestation.</p>
+      <div class="form-group">
+        <label for="nom">Nom</label>
+        <input type="text" id="nom" placeholder="Votre nom de famille" autocomplete="family-name">
+      </div>
+      <div class="form-group">
+        <label for="prenom">Prénom</label>
+        <input type="text" id="prenom" placeholder="Votre prénom" autocomplete="given-name">
+      </div>
+      <button class="btn-start" id="btn-start" disabled onclick="startQuiz()">Commencer l'exercice</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 2 : Exercice -->
+  <div id="screen-quiz" style="display:none;">
+    <div class="stagiaire-bar">
+      <span>Stagiaire : <strong id="stagiaire-name"></strong></span>
+      <span id="date-quiz"></span>
+    </div>
+    <div class="body">
+
+      <!-- Rappel juridique -->
+      <div class="rappel-juridique">
+        <h3>📖 Rappel juridique — à consulter pendant tout l'exercice</h3>
+        <div class="article">
+          <strong>Art. L. 111-3 CPCE</strong> — Constituent des titres exécutoires :
+        </div>
+        <ol>
+          <li>Les <strong>décisions des juridictions</strong> de l'ordre judiciaire ou administratif lorsqu'elles ont force exécutoire, ainsi que les accords auxquels ces juridictions ont conféré force exécutoire ;</li>
+          <li>Les <strong>actes et jugements étrangers</strong> ainsi que les <strong>sentences arbitrales</strong> déclarés exécutoires par une décision non susceptible d'un recours suspensif d'exécution ;</li>
+          <li>Les <strong>extraits de procès-verbaux de conciliation</strong> signés par le juge et les parties ;</li>
+          <li>Les <strong>actes notariés</strong> revêtus de la formule exécutoire ;</li>
+          <li>Le <strong>titre délivré par le commissaire de justice</strong> en cas de non-paiement d'un chèque ;</li>
+          <li>Les <strong>titres délivrés par les personnes morales de droit public</strong> qualifiés comme tels par la loi, ou les décisions auxquelles la loi attache les effets d'un jugement ;</li>
+          <li>Les <strong>transactions et actes constatant un accord</strong> issu d'une médiation, d'une conciliation ou d'une procédure participative, lorsqu'ils sont contresignés par les avocats de chacune des parties et revêtus de la formule exécutoire par le greffe.</li>
+        </ol>
+        <div class="article" style="margin-top:10px;">
+          <strong>Art. 502 CPC</strong> — « Nul jugement, nul acte ne peut être mis à exécution que sur présentation d'une expédition revêtue de la formule exécutoire, à moins que la loi n'en dispose autrement. »
+        </div>
+        <div class="warn">
+          ⚠️ <strong>Art. L. 111-4 CPCE</strong> — Pour les titres mentionnés aux 1° à 3° de l'art. L. 111-3 (décisions de justice, jugements étrangers exequaturés, PV de conciliation), <strong>le jugement doit être signifié dans un délai de 10 ans à compter de son prononcé</strong> ; à défaut, il ne peut plus être exécuté. Pour les autres catégories (4° à 7°), c'est la prescription de la créance qui s'applique.
+        </div>
+      </div>
+
+      <!-- Consigne -->
+      <div class="consigne">
+        <strong>🎯 Votre mission :</strong> parmi les 10 actes proposés ci-dessous, identifiez ceux qui constituent un titre exécutoire au sens de l'art. L. 111-3 CPCE. <strong>Glissez-déposez chaque étiquette</strong> dans la colonne « TITRE EXÉCUTOIRE » ou « PAS UN TITRE EXÉCUTOIRE ».
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-text" id="progress-text">0 / 10 actes classés</div>
+      </div>
+
+      <!-- POOL DES ACTES -->
+      <div class="pool-section">
+        <div class="pool-title">📦 Actes à classer (à déplacer dans l'une des deux colonnes)</div>
+        <div class="pool-grid" id="pool"></div>
+      </div>
+
+      <!-- DEUX COLONNES DE CLASSEMENT -->
+      <div class="classement-zone">
+        <div class="classement-col oui">
+          <div class="classement-header">✓ Titre exécutoire</div>
+          <div class="dropzone-col" id="zone-oui" data-zone="oui">
+            <div class="dropzone-col-empty" id="empty-oui">Déposez ici les actes constituant un titre exécutoire</div>
+          </div>
+        </div>
+        <div class="classement-col non">
+          <div class="classement-header">✗ Pas un titre exécutoire</div>
+          <div class="dropzone-col" id="zone-non" data-zone="non">
+            <div class="dropzone-col-empty" id="empty-non">Déposez ici les actes ne constituant pas un titre exécutoire</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="btn-validate" disabled onclick="validateQuiz()">Valider mon classement</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 3 : Résultat -->
+  <div id="screen-result" style="display:none;">
+    <div class="stagiaire-bar">
+      <span>Stagiaire : <strong id="stagiaire-name-2"></strong></span>
+      <span id="date-quiz-2"></span>
+    </div>
+    <div class="body">
+      <div class="result-screen">
+        <div class="score-circle" id="score-circle">
+          <div class="score-value" id="score-value">0/10</div>
+          <div class="score-label" id="score-label">Actes</div>
+        </div>
+        <div class="result-message" id="result-message"></div>
+        <div class="result-detail" id="result-detail"></div>
+
+        <div class="pdf-info">
+          <strong>⚠ Attention</strong>
+          Vous pouvez générer votre attestation au format PDF <u>une seule fois</u>. Après téléchargement, vous pourrez refaire l'exercice, mais aucun nouveau PDF ne pourra être généré.
+        </div>
+
+        <div class="actions">
+          <button class="btn-primary" id="btn-pdf" onclick="generatePDF()">📄 Télécharger mon attestation PDF</button>
+          <button class="btn-secondary" id="btn-restart" onclick="restartQuiz()">↻ Refaire l'exercice</button>
+        </div>
+
+        <div class="note" id="note-after-pdf" style="display:none;">
+          ✓ Votre PDF a été téléchargé. Vous pouvez refaire l'exercice si vous le souhaitez, mais le bouton de génération PDF est désormais désactivé pour cette session.
+        </div>
+
+        <div id="detailed-results" style="margin-top:30px; text-align:left;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   DONNÉES — 10 ACTES À CLASSER
+   6 titres exécutoires + 4 distracteurs (faux titres exécutoires)
+   ════════════════════════════════════════════════════════════ */
+const ACTES = [
+  {
+    id: "A1",
+    text: "Un jugement de condamnation rendu par le tribunal de commerce, devenu définitif et revêtu de la formule exécutoire",
+    isTitle: true,
+    category: "1° — Décisions de justice (art. L. 111-3, 1°)",
+    explanation: "Décision d'une juridiction de l'ordre judiciaire ayant force exécutoire (art. L. 111-3, 1° CPCE). Exécutoire pendant 10 ans à compter du prononcé (art. L. 111-4 CPCE) — à signifier dans ce délai sous peine de ne plus pouvoir être exécuté."
+  },
+  {
+    id: "A2",
+    text: "Un acte notarié de prêt revêtu de la formule exécutoire",
+    isTitle: true,
+    category: "4° — Acte notarié (art. L. 111-3, 4°)",
+    explanation: "L'acte notarié revêtu de la formule exécutoire constitue un titre exécutoire (art. L. 111-3, 4° CPCE). Avantage majeur : pas besoin de jugement préalable. Soumis à la prescription de la créance (5 ans en droit commun, 2 ans pour le crédit conso), non au délai de 10 ans de l'art. L. 111-4."
+  },
+  {
+    id: "A3",
+    text: "Une mise en demeure par lettre recommandée avec accusé de réception adressée au débiteur",
+    isTitle: false,
+    category: "Acte unilatéral du créancier",
+    explanation: "La mise en demeure est un acte unilatéral du créancier (ou de son conseil). Elle fait courir les intérêts de retard et constitue une preuve de mauvaise foi, mais elle ne permet AUCUNE mesure d'exécution forcée. Aucune base dans l'art. L. 111-3 CPCE."
+  },
+  {
+    id: "A4",
+    text: "Un extrait de procès-verbal de conciliation signé par le juge et les deux parties",
+    isTitle: true,
+    category: "3° — PV de conciliation (art. L. 111-3, 3°)",
+    explanation: "L'extrait de PV de conciliation signé par le juge ET les parties est expressément visé par l'art. L. 111-3, 3° CPCE. Comme une décision de justice, il est soumis au délai d'exécution de 10 ans (art. L. 111-4)."
+  },
+  {
+    id: "A5",
+    text: "Une reconnaissance de dette manuscrite signée par le débiteur, portant mention en lettres et chiffres du montant dû",
+    isTitle: false,
+    category: "Acte sous seing privé non titré",
+    explanation: "PIÈGE FRÉQUENT. La reconnaissance de dette (art. 1376 C. civ.) est une excellente PREUVE pour obtenir un titre exécutoire, mais elle n'en est pas un par elle-même. Le créancier doit la produire en justice pour obtenir un jugement, qui sera lui le titre exécutoire. Non visée à l'art. L. 111-3 CPCE."
+  },
+  {
+    id: "A6",
+    text: "Une ordonnance d'injonction de payer rendue par le tribunal, non frappée d'opposition dans le délai d'un mois, signifiée au débiteur",
+    isTitle: true,
+    category: "1° — Décision de justice (art. L. 111-3, 1°)",
+    explanation: "Depuis la réforme du 1er mars 2022, l'ordonnance d'IP est revêtue de la formule exécutoire dès son prononcé. À l'expiration du délai d'opposition d'un mois sans opposition, elle devient pleinement exécutoire (art. 1422 CPC) — elle constitue un titre exécutoire au sens de l'art. L. 111-3, 1° CPCE. Délai de 10 ans pour l'exécution."
+  },
+  {
+    id: "A7",
+    text: "Un titre délivré par le commissaire de justice (huissier) en cas de non-paiement d'un chèque sans provision",
+    isTitle: true,
+    category: "5° — Certificat de non-paiement (art. L. 111-3, 5°)",
+    explanation: "L'art. L. 111-3, 5° CPCE vise expressément ce titre, délivré sur le fondement de l'art. L. 131-73 C. monétaire et financier. C'est le seul cas où le commissaire de justice peut délivrer un véritable titre exécutoire sans passer par un juge."
+  },
+  {
+    id: "A8",
+    text: "Une transaction homologuée par les avocats des deux parties et revêtue de la formule exécutoire par le greffe du tribunal",
+    isTitle: true,
+    category: "7° — Transaction contresignée (art. L. 111-3, 7°)",
+    explanation: "L'art. L. 111-3, 7° CPCE (ajouté par la loi du 23 mars 2019) vise les transactions et accords issus d'une médiation, conciliation ou procédure participative, contresignés par les avocats de chacune des parties et revêtus de la formule exécutoire par le greffe. ATTENTION : sans contreseing avocat ET sans formule exécutoire du greffe, la transaction n'est PAS un titre exécutoire."
+  },
+  {
+    id: "A9",
+    text: "Une facture impayée même accompagnée du bon de commande signé par le débiteur",
+    isTitle: false,
+    category: "Pièce justificative de créance",
+    explanation: "Une facture, même indiscutable, est une PIÈCE JUSTIFICATIVE de la créance — pas un titre exécutoire. Pour obtenir l'exécution forcée, le créancier doit obtenir un jugement (ou ordonnance d'IP) sur la base de cette facture. Non visée à l'art. L. 111-3 CPCE."
+  },
+  {
+    id: "A10",
+    text: "Un commandement de payer délivré par commissaire de justice à un locataire pour loyers impayés",
+    isTitle: false,
+    category: "Acte d'exécution préalable",
+    explanation: "Le commandement de payer est un ACTE D'EXÉCUTION qui doit lui-même être fondé sur un titre exécutoire préexistant (jugement, acte notarié de bail authentique...). Il prépare une procédure d'expulsion ou de saisie, mais il n'a pas par lui-même la nature de titre exécutoire. Non visé à l'art. L. 111-3 CPCE."
+  }
+];
+
+const TOTAL_ACTES = ACTES.length; // 10
+
+/* ════════════════════════════════════════════════════════════
+   STATE
+   ════════════════════════════════════════════════════════════ */
+const state = {
+  nom: "",
+  prenom: "",
+  placements: {}, // { acteId: "oui" | "non" }
+  validated: false,
+  score: 0,
+  pdfGenerated: false,
+  dateQuiz: null
+};
+
+/* ════════════════════════════════════════════════════════════
+   IDENTITÉ
+   ════════════════════════════════════════════════════════════ */
+document.getElementById("nom").addEventListener("input", checkIdentity);
+document.getElementById("prenom").addEventListener("input", checkIdentity);
+
+function checkIdentity() {
+  const nom = document.getElementById("nom").value.trim();
+  const prenom = document.getElementById("prenom").value.trim();
+  document.getElementById("btn-start").disabled = !(nom.length > 0 && prenom.length > 0);
+}
+
+function startQuiz() {
+  state.nom = document.getElementById("nom").value.trim().toUpperCase();
+  state.prenom = document.getElementById("prenom").value.trim();
+  state.prenom = state.prenom.charAt(0).toUpperCase() + state.prenom.slice(1).toLowerCase();
+  state.dateQuiz = new Date();
+
+  const fullName = state.prenom + " " + state.nom;
+  document.getElementById("stagiaire-name").textContent = fullName;
+  document.getElementById("stagiaire-name-2").textContent = fullName;
+
+  const dateStr = state.dateQuiz.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+  document.getElementById("date-quiz").textContent = dateStr;
+  document.getElementById("date-quiz-2").textContent = dateStr;
+
+  document.getElementById("screen-identity").style.display = "none";
+  document.getElementById("screen-quiz").style.display = "block";
+
+  renderExercise();
+}
+
+/* ════════════════════════════════════════════════════════════
+   RENDU
+   ════════════════════════════════════════════════════════════ */
+function renderExercise() {
+  const shuffled = shuffleArray([...ACTES]);
+  const pool = document.getElementById("pool");
+  let poolHtml = "";
+  shuffled.forEach((acte, idx) => {
+    poolHtml += `
+      <div class="acte-chip" draggable="true" data-aid="${acte.id}">
+        <span class="num-acte">${idx + 1}</span>${acte.text}
+        <div class="feedback-text"></div>
+      </div>
+    `;
+  });
+  pool.innerHTML = poolHtml;
+
+  // Réinitialiser les zones
+  document.getElementById("zone-oui").innerHTML = '<div class="dropzone-col-empty" id="empty-oui">Déposez ici les actes constituant un titre exécutoire</div>';
+  document.getElementById("zone-non").innerHTML = '<div class="dropzone-col-empty" id="empty-non">Déposez ici les actes ne constituant pas un titre exécutoire</div>';
+
+  initDragAndDrop();
+  updateProgress();
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/* ════════════════════════════════════════════════════════════
+   DRAG & DROP
+   ════════════════════════════════════════════════════════════ */
+let dragSrc = null;
+
+function initDragAndDrop() {
+  document.querySelectorAll(".acte-chip").forEach(el => {
+    el.addEventListener("dragstart", e => {
+      if (state.validated) { e.preventDefault(); return; }
+      dragSrc = el;
+      el.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", el.dataset.aid);
+    });
+    el.addEventListener("dragend", () => {
+      el.classList.remove("dragging");
+      dragSrc = null;
+    });
+  });
+
+  // Dropzones (colonnes)
+  ["zone-oui", "zone-non"].forEach(zoneId => {
+    const zone = document.getElementById(zoneId);
+    zone.addEventListener("dragover", e => {
+      if (state.validated) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      zone.classList.add("over");
+    });
+    zone.addEventListener("dragleave", () => zone.classList.remove("over"));
+    zone.addEventListener("drop", e => {
+      e.preventDefault();
+      zone.classList.remove("over");
+      if (state.validated || !dragSrc) return;
+      handleDropOnZone(zone, dragSrc);
+    });
+  });
+
+  // Pool : retour des étiquettes
+  const pool = document.getElementById("pool");
+  pool.addEventListener("dragover", e => {
+    if (state.validated) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+  });
+  pool.addEventListener("drop", e => {
+    e.preventDefault();
+    if (state.validated || !dragSrc) return;
+    handleDropOnPool(dragSrc);
+  });
+}
+
+function handleDropOnZone(zone, src) {
+  const aid = src.dataset.aid;
+  const zoneKey = zone.dataset.zone;
+
+  // Si la src vient déjà d'une zone, on la sort
+  const oldParent = src.parentElement;
+  if (oldParent && oldParent.classList.contains("dropzone-col")) {
+    // Pas besoin de manipuler le placeholder ici, on le réajustera à la fin
+  }
+
+  // Retirer le placeholder de la zone cible s'il existe
+  const placeholder = zone.querySelector(".dropzone-col-empty");
+  if (placeholder) placeholder.remove();
+
+  // Déplacer
+  zone.appendChild(src);
+  state.placements[aid] = zoneKey;
+
+  // Vérifier si l'ancienne zone est vide
+  refreshPlaceholders();
+  updateProgress();
+}
+
+function handleDropOnPool(src) {
+  const aid = src.dataset.aid;
+  document.getElementById("pool").appendChild(src);
+  delete state.placements[aid];
+  refreshPlaceholders();
+  updateProgress();
+}
+
+function refreshPlaceholders() {
+  ["oui", "non"].forEach(z => {
+    const zone = document.getElementById(`zone-${z}`);
+    if (zone.querySelectorAll(".acte-chip").length === 0
+        && !zone.querySelector(".dropzone-col-empty")) {
+      const msg = z === "oui"
+        ? "Déposez ici les actes constituant un titre exécutoire"
+        : "Déposez ici les actes ne constituant pas un titre exécutoire";
+      zone.innerHTML = `<div class="dropzone-col-empty" id="empty-${z}">${msg}</div>`;
+    }
+  });
+}
+
+function updateProgress() {
+  const count = Object.keys(state.placements).length;
+  const pct = (count / TOTAL_ACTES) * 100;
+  document.getElementById("progress-fill").style.width = pct + "%";
+  document.getElementById("progress-text").textContent = `${count} / ${TOTAL_ACTES} acte${count > 1 ? "s" : ""} classé${count > 1 ? "s" : ""}`;
+  document.getElementById("btn-validate").disabled = (count !== TOTAL_ACTES);
+}
+
+/* ════════════════════════════════════════════════════════════
+   VALIDATION
+   ════════════════════════════════════════════════════════════ */
+function validateQuiz() {
+  if (state.validated) return;
+  state.validated = true;
+
+  let score = 0;
+
+  // Verrouiller les chips
+  document.querySelectorAll(".acte-chip").forEach(el => {
+    el.setAttribute("draggable", "false");
+    el.classList.add("locked", "placed");
+  });
+  document.querySelectorAll(".dropzone-col").forEach(z => z.classList.add("locked"));
+
+  ACTES.forEach(acte => {
+    const placed = state.placements[acte.id];
+    const expected = acte.isTitle ? "oui" : "non";
+    const isCorrect = placed === expected;
+
+    const chip = document.querySelector(`.acte-chip[data-aid="${acte.id}"]`);
+    if (chip) {
+      chip.classList.add(isCorrect ? "correct" : "wrong");
+      const fbEl = chip.querySelector(".feedback-text");
+      if (fbEl) {
+        const icon = isCorrect ? "✓" : "✗";
+        const label = isCorrect ? "Bon classement" : "Classement incorrect";
+        fbEl.innerHTML = `<strong>${icon} ${label} — ${acte.category}.</strong> ${acte.explanation}`;
+      }
+    }
+
+    if (isCorrect) score++;
+  });
+
+  state.score = score;
+  showResults();
+}
+
+function showResults() {
+  // On garde l'écran exercice visible pour permettre la consultation des feedbacks par chip
+  document.getElementById("screen-result").style.display = "block";
+  document.getElementById("screen-result").scrollIntoView({ behavior: "smooth" });
+
+  const score = state.score;
+  const total = TOTAL_ACTES;
+  const pct = (score / total) * 100;
+
+  document.getElementById("score-value").textContent = `${score}/${total}`;
+
+  const circle = document.getElementById("score-circle");
+  const msg = document.getElementById("result-message");
+  const detail = document.getElementById("result-detail");
+  circle.className = "score-circle";
+
+  if (pct >= 90) {
+    circle.classList.add("excellent");
+    msg.textContent = "Excellent !";
+    detail.textContent = "Vous maîtrisez la liste limitative des titres exécutoires de l'art. L. 111-3 CPCE et savez identifier les distracteurs courants (mise en demeure, facture, reconnaissance de dette, commandement de payer).";
+  } else if (pct >= 70) {
+    circle.classList.add("good");
+    msg.textContent = "Bon résultat";
+    detail.textContent = "Bonne maîtrise globale. Quelques confusions résiduelles sur les distracteurs — relisez les feedbacks sur les actes mal classés pour identifier la nature exacte de chacun.";
+  } else if (pct >= 50) {
+    circle.classList.add("average");
+    msg.textContent = "Résultat moyen";
+    detail.textContent = "Acquis partiels. La liste de l'art. L. 111-3 CPCE est limitative : pas d'analogie possible. Reprenez le rappel juridique en haut et refaites l'exercice.";
+  } else {
+    circle.classList.add("poor");
+    msg.textContent = "Insuffisant";
+    detail.textContent = "La distinction entre titre exécutoire et pièce probatoire est centrale dans le métier du recouvrement. Reprenez le chapitre sur le titre exécutoire (art. L. 111-3 et 502 CPC) avant de refaire l'exercice.";
+  }
+
+  // Récap par catégorie : titres et non-titres
+  const titres = ACTES.filter(a => a.isTitle);
+  const nonTitres = ACTES.filter(a => !a.isTitle);
+
+  const renderBlock = (list, titleLabel) => {
+    let okInBlock = 0;
+    const lines = list.map(a => {
+      const placed = state.placements[a.id];
+      const expected = a.isTitle ? "oui" : "non";
+      const ok = placed === expected;
+      if (ok) okInBlock++;
+      return { ok, text: a.text };
+    });
+    const color = okInBlock === list.length ? "#28a745" : (okInBlock === 0 ? "#dc3545" : "#f39c12");
+    let html = `
+      <div class="recap-block" style="border-left-color:${color};">
+        <div class="recap-title">${titleLabel} — ${okInBlock}/${list.length}</div>
+    `;
+    lines.forEach(it => {
+      const icon = it.ok ? "✓" : "✗";
+      const iconColor = it.ok ? "#28a745" : "#dc3545";
+      html += `<div class="recap-line"><span style="color:${iconColor};font-weight:700;">${icon}</span> ${it.text}</div>`;
+    });
+    html += `</div>`;
+    return html;
+  };
+
+  let dHtml = '<h3 style="font-size:15px;color:#1e3c72;margin-bottom:14px;">Récapitulatif par catégorie</h3>';
+  dHtml += renderBlock(titres, "Titres exécutoires (à classer en colonne « ✓ Titre exécutoire »)");
+  dHtml += renderBlock(nonTitres, "Distracteurs (à classer en colonne « ✗ Pas un titre exécutoire »)");
+
+  document.getElementById("detailed-results").innerHTML = dHtml;
+}
+
+/* ════════════════════════════════════════════════════════════
+   PDF
+   ════════════════════════════════════════════════════════════ */
+function generatePDF() {
+  if (state.pdfGenerated) return;
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 18;
+  let y = 0;
+
+  const addFooter = () => {
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(8);
+      doc.setTextColor(150, 150, 150);
+      doc.text(`Page ${i} / ${totalPages}  —  Module Recouvrement — Exercice 7b Titres exécutoires`, pageW / 2, pageH - 8, { align: "center" });
+    }
+  };
+
+  const ensureSpace = (needed) => {
+    if (y + needed > pageH - 20) {
+      doc.addPage();
+      y = margin;
+    }
+  };
+
+  // ── Bandeau en-tête ────────────────────────────────
+  doc.setFillColor(30, 60, 114);
+  doc.rect(0, 0, pageW, 38, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9);
+  doc.text("MODULE RECOUVREMENT — TITRES EXÉCUTOIRES", margin, 14);
+  doc.setFontSize(16);
+  doc.text("Attestation — Exercice 7b « Identification »", margin, 24);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.text("Article L. 111-3 CPCE · Liste limitative", margin, 32);
+
+  y = 50;
+
+  // ── Identité ────────────────────────────────────────
+  doc.setFillColor(240, 244, 249);
+  doc.rect(margin, y, pageW - 2 * margin, 26, "F");
+  doc.setTextColor(30, 60, 114);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.text("Stagiaire", margin + 4, y + 7);
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(40, 40, 40);
+  doc.setFontSize(12);
+  doc.text(`${state.prenom} ${state.nom}`, margin + 4, y + 15);
+  doc.setFontSize(9);
+  doc.setTextColor(100, 100, 100);
+  const dateStr = state.dateQuiz.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+  const timeStr = state.dateQuiz.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  doc.text(`Exercice réalisé le ${dateStr} à ${timeStr}`, margin + 4, y + 22);
+
+  y += 36;
+
+  // ── Score global ────────────────────────────────────
+  const pct = Math.round((state.score / TOTAL_ACTES) * 100);
+  let scoreColor = [220, 53, 69], scoreLabel = "Insuffisant";
+  if (pct >= 90) { scoreColor = [40, 167, 69]; scoreLabel = "Excellent"; }
+  else if (pct >= 70) { scoreColor = [30, 60, 114]; scoreLabel = "Bon résultat"; }
+  else if (pct >= 50) { scoreColor = [243, 156, 18]; scoreLabel = "Moyen"; }
+
+  doc.setFillColor(...scoreColor);
+  doc.rect(margin, y, pageW - 2 * margin, 28, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(22);
+  doc.text(`${state.score} / ${TOTAL_ACTES}`, margin + 6, y + 13);
+  doc.setFontSize(11);
+  doc.text(`(${pct}%)`, margin + 6, y + 22);
+  doc.setFontSize(13);
+  doc.text(scoreLabel, pageW - margin - 6, y + 17, { align: "right" });
+
+  y += 38;
+
+  // ── Détail acte par acte ────────────────────────────
+  doc.setFillColor(30, 60, 114);
+  doc.rect(margin, y, pageW - 2 * margin, 9, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.text("Détail acte par acte", margin + 4, y + 6.2);
+  doc.setFontSize(9);
+  doc.text(`${TOTAL_ACTES} actes à classer`, pageW - margin - 4, y + 6.2, { align: "right" });
+  y += 12;
+
+  ACTES.forEach(acte => {
+    const placed = state.placements[acte.id];
+    const expected = acte.isTitle ? "oui" : "non";
+    const isCorrect = placed === expected;
+    const placedLabel = placed === "oui" ? "Titre exécutoire" : "Pas un titre exécutoire";
+    const expectedLabel = expected === "oui" ? "Titre exécutoire" : "Pas un titre exécutoire";
+
+    const labelLines = doc.splitTextToSize(acte.text, pageW - 2 * margin - 8);
+    const catLines = doc.splitTextToSize("Catégorie : " + acte.category, pageW - 2 * margin - 10);
+    const explLines = doc.splitTextToSize(acte.explanation, pageW - 2 * margin - 10);
+    const blockH = 7 + labelLines.length * 4 + 5 + 4 + 5 + catLines.length * 4 + 4 + explLines.length * 4 + 6;
+
+    ensureSpace(blockH);
+
+    doc.setFillColor(isCorrect ? 40 : 220, isCorrect ? 167 : 53, isCorrect ? 69 : 69);
+    doc.rect(margin, y, 2, blockH - 3, "F");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.setTextColor(isCorrect ? 21 : 114, isCorrect ? 87 : 28, isCorrect ? 36 : 36);
+    doc.text(isCorrect ? "[OK]" : "[X]", margin + 5, y + 5);
+    doc.setTextColor(60, 60, 60);
+    doc.text(labelLines, margin + 16, y + 5);
+    let yy = y + 5 + labelLines.length * 4 + 2;
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(100, 100, 100);
+    doc.text(`Votre classement : ${placedLabel}`, margin + 5, yy);
+    yy += 4;
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(40, 100, 60);
+    doc.text(`Bonne réponse : ${expectedLabel}`, margin + 5, yy);
+    yy += 5;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(80, 80, 80);
+    doc.text(catLines, margin + 5, yy);
+    yy += catLines.length * 4 + 2;
+
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(8.5);
+    doc.setTextColor(90, 90, 90);
+    doc.text(explLines, margin + 5, yy);
+
+    y += blockH;
+  });
+
+  // ── Synthèse récapitulative ─────────────────────────
+  ensureSpace(60);
+  doc.setFillColor(255, 248, 225);
+  doc.rect(margin, y, pageW - 2 * margin, 8, "F");
+  doc.setTextColor(109, 76, 0);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  doc.text("À retenir — Liste exhaustive de l'art. L. 111-3 CPCE", margin + 3, y + 5.5);
+  y += 12;
+
+  const synthese = [
+    "1° — Décisions des juridictions de l'ordre judiciaire ou administratif ayant force exécutoire",
+    "2° — Actes et jugements étrangers et sentences arbitrales déclarés exécutoires",
+    "3° — Extraits de procès-verbaux de conciliation signés par le juge et les parties",
+    "4° — Actes notariés revêtus de la formule exécutoire",
+    "5° — Titre délivré par le commissaire de justice en cas de non-paiement d'un chèque",
+    "6° — Titres délivrés par les personnes morales de droit public qualifiés comme tels par la loi",
+    "7° — Transactions et accords amiables contresignés par avocats et revêtus de la formule exécutoire"
+  ];
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.setTextColor(60, 60, 60);
+  synthese.forEach(line => {
+    ensureSpace(7);
+    const lines = doc.splitTextToSize(line, pageW - 2 * margin - 4);
+    doc.text(lines, margin + 3, y);
+    y += lines.length * 4 + 1;
+  });
+
+  y += 4;
+  ensureSpace(20);
+  doc.setFillColor(253, 236, 236);
+  doc.rect(margin, y, pageW - 2 * margin, 18, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(114, 28, 36);
+  doc.setFontSize(9.5);
+  doc.text("Point de vigilance — Art. 502 CPC et délai d'exécution", margin + 3, y + 5);
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(80, 80, 80);
+  doc.setFontSize(8.5);
+  const noteLines = doc.splitTextToSize(
+    "Art. 502 CPC : « Nul jugement, nul acte ne peut être mis à exécution que sur présentation d'une expédition revêtue de la formule exécutoire, à moins que la loi n'en dispose autrement. » — Art. L. 111-4 CPCE : pour les titres mentionnés aux 1° à 3° de l'art. L. 111-3 (décisions de justice, jugements étrangers, PV de conciliation), le jugement doit être signifié dans un délai de 10 ans à compter de son prononcé ; à défaut, il ne peut plus être exécuté.",
+    pageW - 2 * margin - 6
+  );
+  doc.text(noteLines, margin + 3, y + 10);
+
+  addFooter();
+
+  const safe = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]/g, "_");
+  const dateFile = state.dateQuiz.toISOString().slice(0, 10);
+  const filename = `Exercice_7b_Titres_Executoires_${safe(state.nom)}_${safe(state.prenom)}_${dateFile}.pdf`;
+
+  doc.save(filename);
+
+  state.pdfGenerated = true;
+  document.getElementById("btn-pdf").disabled = true;
+  document.getElementById("btn-pdf").textContent = "✓ PDF déjà téléchargé";
+  document.getElementById("note-after-pdf").style.display = "block";
+}
+
+/* ════════════════════════════════════════════════════════════
+   REFAIRE
+   ════════════════════════════════════════════════════════════ */
+function restartQuiz() {
+  state.placements = {};
+  state.validated = false;
+  state.score = 0;
+  state.dateQuiz = new Date();
+
+  const dateStr = state.dateQuiz.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+  document.getElementById("date-quiz").textContent = dateStr;
+  document.getElementById("date-quiz-2").textContent = dateStr;
+
+  document.getElementById("screen-result").style.display = "none";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  renderExercise();
+}
+</script>
+
+</body>
+</html>
