@@ -402,15 +402,16 @@
           <li>Les <strong>actes et jugements étrangers</strong> ainsi que les <strong>sentences arbitrales</strong> déclarés exécutoires par une décision non susceptible d'un recours suspensif d'exécution ;</li>
           <li>Les <strong>extraits de procès-verbaux de conciliation</strong> signés par le juge et les parties ;</li>
           <li>Les <strong>actes notariés</strong> revêtus de la formule exécutoire ;</li>
-          <li>Le <strong>titre délivré par le commissaire de justice</strong> en cas de non-paiement d'un chèque ;</li>
+          <li>Le <strong>titre délivré par le commissaire de justice</strong> en cas de non-paiement d'un chèque, ou d'accord entre le créancier et le débiteur sur une petite créance (art. L. 125-1) ;</li>
           <li>Les <strong>titres délivrés par les personnes morales de droit public</strong> qualifiés comme tels par la loi, ou les décisions auxquelles la loi attache les effets d'un jugement ;</li>
-          <li>Les <strong>transactions et actes constatant un accord</strong> issu d'une médiation, d'une conciliation ou d'une procédure participative, lorsqu'ils sont contresignés par les avocats de chacune des parties et revêtus de la formule exécutoire par le greffe.</li>
+          <li>Les <strong>transactions et actes constatant un accord</strong> issu d'une médiation, d'une conciliation ou d'une procédure participative, lorsqu'ils sont contresignés par les avocats de chacune des parties et revêtus de la formule exécutoire par le greffe ;</li>
+          <li>Le <strong>titre délivré par le greffier du tribunal de commerce</strong> (art. L. 126-4), depuis avril 2026.</li>
         </ol>
         <div class="article" style="margin-top:10px;">
           <strong>Art. 502 CPC</strong> — « Nul jugement, nul acte ne peut être mis à exécution que sur présentation d'une expédition revêtue de la formule exécutoire, à moins que la loi n'en dispose autrement. »
         </div>
         <div class="warn">
-          ⚠️ <strong>Art. L. 111-4 CPCE</strong> — Pour les titres mentionnés aux 1° à 3° de l'art. L. 111-3 (décisions de justice, jugements étrangers exequaturés, PV de conciliation), <strong>le jugement doit être signifié dans un délai de 10 ans à compter de son prononcé</strong> ; à défaut, il ne peut plus être exécuté. Pour les autres catégories (4° à 7°), c'est la prescription de la créance qui s'applique.
+          ⚠️ <strong>Art. L. 111-4 CPCE</strong> — Pour les titres mentionnés aux 1° à 3° de l'art. L. 111-3 (décisions de justice, jugements étrangers exequaturés, PV de conciliation), <strong>l'exécution peut être poursuivie pendant 10 ans</strong>, sauf si la créance se prescrit par un délai plus long. Pour un acte notarié (4°), c'est le délai de la créance qui s'applique.
         </div>
       </div>
 
@@ -498,7 +499,7 @@ const ACTES = [
     text: "Un jugement de condamnation rendu par le tribunal de commerce, devenu définitif et revêtu de la formule exécutoire",
     isTitle: true,
     category: "1° — Décisions de justice (art. L. 111-3, 1°)",
-    explanation: "Décision d'une juridiction de l'ordre judiciaire ayant force exécutoire (art. L. 111-3, 1° CPCE). Exécutoire pendant 10 ans à compter du prononcé (art. L. 111-4 CPCE) — à signifier dans ce délai sous peine de ne plus pouvoir être exécuté."
+    explanation: "Une décision de justice qui a force exécutoire est un titre exécutoire (art. L. 111-3, 1° CPCE). Son exécution peut être poursuivie pendant dix ans, ou plus si la créance se prescrit par un délai plus long (art. L. 111-4 CPCE)."
   },
   {
     id: "A2",
@@ -530,24 +531,24 @@ const ACTES = [
   },
   {
     id: "A6",
-    text: "Une ordonnance d'injonction de payer rendue par le tribunal, non frappée d'opposition dans le délai d'un mois, signifiée au débiteur",
+    text: "Une ordonnance d'injonction de payer rendue en octobre 2026, signifiée depuis plus de deux mois, sans avis d'opposition",
     isTitle: true,
     category: "1° — Décision de justice (art. L. 111-3, 1°)",
-    explanation: "Depuis la réforme du 1er mars 2022, l'ordonnance d'IP est revêtue de la formule exécutoire dès son prononcé. À l'expiration du délai d'opposition d'un mois sans opposition, elle devient pleinement exécutoire (art. 1422 CPC) — elle constitue un titre exécutoire au sens de l'art. L. 111-3, 1° CPCE. Délai de 10 ans pour l'exécution."
+    explanation: "Depuis le 1er mars 2022, la copie remise au créancier porte déjà la formule exécutoire (art. 1410 CPC). Mais l'ordonnance n'est un titre exécutoire qu'à la fin des délais. Pour celles rendues à compter du 1er septembre 2026, il faut attendre deux mois après la signification, sans avis d'opposition (art. 1422 CPC)."
   },
   {
     id: "A7",
     text: "Un titre délivré par le commissaire de justice (huissier) en cas de non-paiement d'un chèque sans provision",
     isTitle: true,
     category: "5° — Certificat de non-paiement (art. L. 111-3, 5°)",
-    explanation: "L'art. L. 111-3, 5° CPCE vise expressément ce titre, délivré sur le fondement de l'art. L. 131-73 C. monétaire et financier. C'est le seul cas où le commissaire de justice peut délivrer un véritable titre exécutoire sans passer par un juge."
+    explanation: "L'article L. 111-3, 5° CPCE vise ce titre. Le commissaire de justice peut aussi en délivrer un quand le créancier et le débiteur se sont mis d'accord dans la procédure simplifiée des petites créances (art. L. 125-1 CPCE)."
   },
   {
     id: "A8",
-    text: "Une transaction homologuée par les avocats des deux parties et revêtue de la formule exécutoire par le greffe du tribunal",
+    text: "Une transaction contresignée par les avocats des deux parties et revêtue de la formule exécutoire par le greffe",
     isTitle: true,
     category: "7° — Transaction contresignée (art. L. 111-3, 7°)",
-    explanation: "L'art. L. 111-3, 7° CPCE (ajouté par la loi du 23 mars 2019) vise les transactions et accords issus d'une médiation, conciliation ou procédure participative, contresignés par les avocats de chacune des parties et revêtus de la formule exécutoire par le greffe. ATTENTION : sans contreseing avocat ET sans formule exécutoire du greffe, la transaction n'est PAS un titre exécutoire."
+    explanation: "L'article L. 111-3, 7° CPCE vise les transactions et les accords issus d'une médiation, d'une conciliation ou d'une procédure participative, contresignés par les avocats de chaque partie et revêtus de la formule exécutoire par le greffe. Il faut les deux : le contreseing et la formule."
   },
   {
     id: "A9",
@@ -1018,7 +1019,8 @@ function generatePDF() {
     "4° — Actes notariés revêtus de la formule exécutoire",
     "5° — Titre délivré par le commissaire de justice en cas de non-paiement d'un chèque",
     "6° — Titres délivrés par les personnes morales de droit public qualifiés comme tels par la loi",
-    "7° — Transactions et accords amiables contresignés par avocats et revêtus de la formule exécutoire"
+    "7° — Transactions et accords amiables contresignés par avocats et revêtus de la formule exécutoire",
+    "8° — Titre délivré par le greffier du tribunal de commerce (art. L. 126-4)"
   ];
 
   doc.setFont("helvetica", "normal");
